@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<script>
+  window.TelegramGameProxy = { receiveEvent: function() {} };
+</script>
+<title>SECRET</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    width: 100%; height: 100%;
+    background: #000;
+    overflow: hidden;
+    font-family: "Courier New", Courier, monospace;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  /* CRT-сканлайны */
+  body::after {
+    content: "";
+    position: fixed; inset: 0;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgba(0,255,80,0.04) 0px,
+      rgba(0,255,80,0.04) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    pointer-events: none;
+    z-index: 999;
+    animation: scan 8s linear infinite;
+  }
+  @keyframes scan {
+    0% { background-position: 0 0; }
+    100% { background-position: 0 100px; }
+  }
+
+  /* Виньетка */
+  body::before {
+    content: "";
+    position: fixed; inset: 0;
+    background: radial-gradient(circle at center, transparent 40%, rgba(0,0,0,0.85) 100%);
+    pointer-events: none;
+    z-index: 998;
+  }
+
+  #terminal {
+    position: relative;
+    z-index: 2;
+    width: 100%; height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .screen {
+    width: 100%;
+    max-width: 380px;
+    border: 1px solid rgba(0,255,90,0.35);
+    border-radius: 14px;
+    padding: 22px 18px;
+    background: rgba(0,20,8,0.55);
+    box-shadow:
+      0 0 30px rgba(0,255,90,0.15),
+      inset 0 0 25px rgba(0,255,90,0.06);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .screen::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #00ff5a, transparent);
+    animation: line 3s linear infinite;
+  }
+  @keyframes line {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+
+  .title {
+    color: #00ff5a;
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-align: center;
+    margin-bottom: 18px;
+    opacity: 0.8;
+    text-shadow: 0 0 8px rgba(0,255,90,0.6);
+  }
+
+  .log {
+    color: #00ff5a;
+    font-size: 13px;
+    line-height: 1.8;
+    min-height: 110px;
+    text-shadow: 0 0 6px rgba(0,255,90,0.5);
+  }
+  .log .line { opacity: 0; animation: fadeIn 0.4s forwards; }
+  .log .line:nth-child(1) { animation-delay: 0.2s; }
+  .log .line:nth-child(2) { animation-delay: 0.8s; }
+  .log .line:nth-child(3) { animation-delay: 1.4s; }
+  .log .line:nth-child(4) { animation-delay: 2.0s; }
+  .log .line:nth-child(5) { animation-delay: 2.6s; }
+  @keyframes fadeIn {
+    to { opacity: 1; }
+  }
+  .log .ok { color: #7dffb0; }
+  .log .warn { color: #ff5555; }
+  .cursor {
+    display: inline-block;
+    width: 8px; height: 14px;
+    background: #00ff5a;
+    margin-left: 4px;
+    vertical-align: middle;
+    animation: blink 1s steps(1) infinite;
+  }
+  @keyframes blink {
+    50% { opacity: 0; }
+  }
+
+  .red-btn {
+    margin-top: 24px;
+    width: 100%;
+    padding: 18px 20px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #ff2a2a, #b30000);
+    color: #fff;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    cursor: pointer;
+    box-shadow:
+      0 0 25px rgba(255,40,40,0.55),
+      inset 0 -3px 0 rgba(0,0,0,0.35);
+    transition: transform 0.15s, box-shadow 0.15s;
+    animation: pulse 1.8s ease-in-out infinite;
+  }
+  .red-btn:active {
+    transform: scale(0.96);
+    box-shadow: 0 0 40px rgba(255,40,40,0.9);
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 25px rgba(255,40,40,0.55), inset 0 -3px 0 rgba(0,0,0,0.35); }
+    50% { box-shadow: 0 0 45px rgba(255,40,40,0.95), inset 0 -3px 0 rgba(0,0,0,0.35); }
+  }
+
+  /* Сердце */
+  #heart-container {
+    position: fixed;
+    inset: 0;
+    display: none;
+    z-index: 5;
+    background: radial-gradient(circle at center, #1a0000 0%, #000 75%);
+  }
+  #heart-container.active { display: block; }
+
+  .love-text {
+    position: absolute;
+    color: #ff4d6d;
+    font-family: "Courier New", monospace;
+    font-size: 11px;
+    font-weight: bold;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.6);
+    text-shadow: 0 0 8px rgba(255,80,120,0.9);
+    animation: pop 0.9s forwards;
+    pointer-events: none;
+  }
+  @keyframes pop {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
+    60% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+    100% { opacity: 0.95; transform: translate(-50%, -50%) scale(1); }
+  }
+
+  .heart-glow {
+    position: absolute;
+    left: 50%; top: 50%;
+    width: 60px; height: 60px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,40,90,0.35), transparent 70%);
+    animation: glow 3s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes glow {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.6; }
+    50% { transform: translate(-50%, -50%) scale(2); opacity: 0.15; }
+  }
+</style>
+</head>
+<body>
+
+<div id="terminal">
+  <div class="screen">
+    <div class="title">■ SECRET PROTOCOL v2.1 ■</div>
+    <div class="log">
+      <div class="line">> INITIALIZING SYSTEM...</div>
+      <div class="line ok">> CONNECTION ESTABLISHED</div>
+      <div class="line ok">> ACCESS GRANTED</div>
+      <div class="line">> SCANNING MEMORY...</div>
+      <div class="line warn">> FILE FOUND: [LOVE.TXT]<span class="cursor"></span></div>
+    </div>
+    <button class="red-btn" onclick="openHeart()">ОТКРЫТЬ СЕКРЕТНОЕ СООБЩЕНИЕ</button>
+  </div>
+</div>
+
+<div id="heart-container"></div>
+
+<script>
+const translations = [
+  "Я тебя люблю", "I love you", "Je t'aime", "Te amo", "Ich liebe dich",
+  "Ti amo", "Eu te amo", "Ik hou van je", "Jeg elsker deg", "Jag älskar dig",
+  "Miluji tě", "Kocham cię", "Szeretlek", "Te iubesc", "Volim te",
+  "Σε αγαπώ", "Я кохаю тебе", "Обичам те", "Ljubim te", "Unë të dua",
+  "Mən səni sevirəm", "Սիրում եմ քեզ", "მე შენ მიყვარხარ", "אני אוהב אותך",
+  "أنا أحبك", "دوستت دارم", "मैं तुमसे प्यार करता हूँ", "আমি তোমাকে ভালোবাসি",
+  "මම ඔයාට ආදරෙයි", "ฉันรักคุณ", "Anh yêu em", "Em yêu anh", "Aku cinta kamu",
+  "Saya sayang awak", "Mahal kita", "Gusto kita", "Iniibig kita", "愛してる",
+  "사랑해", "我爱你", "我愛你", "Nakupenda", "Ngiyakuthanda",
+  "Ke a go rata", "Ndinokuda", "Ndakukunda", "Nalingi yo", "Ninakupenda",
+  "Nakusindza", "Ngiyakutsandza", "Aishiteru", "Suki da", "Daisuki",
+  "Saranghae", "Wo ai ni", "Amo te", "Te quiero", "Jeg elsker dig",
+  "Rakastan sinua", "Ég elska þig", "Ma armastan sind", "Aš tave myliu", "Es tevi mīlu",
+  "Ma tebe kokhav", "Obicham te", "Të dua", "Ľúbim ťa", "Mam cię",
+  "Ik zie je graag", "Eg elskar deg", "Volim te", "Te adoro", "Milujem ťa",
+  "Tave myliu", "Es tevi mīlu", "Szeretlek", "Kocham Cię", "Jeg elsker dig"
+];
+
+let heartOpened = false;
+
+function openHeart() {
+  if (heartOpened) return;
+  heartOpened = true;
+
+  document.getElementById('terminal').style.display = 'none';
+  const container = document.getElementById('heart-container');
+  container.classList.add('active');
+
+  const glow = document.createElement('div');
+  glow.className = 'heart-glow';
+  container.appendChild(glow);
+
+  const centerX = window.innerWidth / 2;
+  const centerY = window.innerHeight / 2;
+  const scale = Math.min(window.innerWidth, window.innerHeight) / 16;
+
+  translations.forEach((text, i) => {
+    const t = (i / translations.length) * Math.PI * 2;
+    const x = 16 * Math.pow(Math.sin(t), 3);
+    const y = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
+
+    const el = document.createElement('div');
+    el.className = 'love-text';
+    el.textContent = text;
+    el.style.left = (centerX + x * scale) + 'px';
+    el.style.top = (centerY + y * scale) + 'px';
+    el.style.animationDelay = (i * 0.06) + 's';
+    container.appendChild(el);
+  });
+}
+</script>
+</body>
+</html>
