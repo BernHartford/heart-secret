@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -18,7 +19,6 @@
     user-select: none;
   }
 
-  /* CRT-сканлайны */
   body::after {
     content: "";
     position: fixed; inset: 0;
@@ -38,7 +38,6 @@
     100% { background-position: 0 100px; }
   }
 
-  /* Виньетка */
   body::before {
     content: "";
     position: fixed; inset: 0;
@@ -98,8 +97,8 @@
   .log {
     color: #00ff5a;
     font-size: 13px;
-    line-height: 1.8;
-    min-height: 110px;
+    line-height: 1.7;
+    min-height: 150px;
     text-shadow: 0 0 6px rgba(0,255,90,0.5);
   }
   .log .line { opacity: 0; animation: fadeIn 0.4s forwards; }
@@ -108,11 +107,15 @@
   .log .line:nth-child(3) { animation-delay: 1.4s; }
   .log .line:nth-child(4) { animation-delay: 2.0s; }
   .log .line:nth-child(5) { animation-delay: 2.6s; }
+  .log .line:nth-child(6) { animation-delay: 3.2s; }
+  .log .line:nth-child(7) { animation-delay: 3.8s; }
   @keyframes fadeIn {
     to { opacity: 1; }
   }
   .log .ok { color: #7dffb0; }
   .log .warn { color: #ff5555; }
+  .log .love { color: #ff4d6d; }
+  .log .cat { color: #ffb347; }
   .cursor {
     display: inline-block;
     width: 8px; height: 14px;
@@ -141,8 +144,14 @@
     box-shadow:
       0 0 25px rgba(255,40,40,0.55),
       inset 0 -3px 0 rgba(0,0,0,0.35);
-    transition: transform 0.15s, box-shadow 0.15s;
-    animation: pulse 1.8s ease-in-out infinite;
+    transition: transform 0.15s, box-shadow 0.15s, opacity 0.6s;
+    opacity: 0;
+    pointer-events: none;
+    animation: btnReveal 0.8s ease forwards 4.4s, pulse 1.8s ease-in-out infinite 5.2s;
+  }
+  @keyframes btnReveal {
+    0% { opacity: 0; transform: translateY(12px) scale(0.96); pointer-events: none; }
+    100% { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
   }
   .red-btn:active {
     transform: scale(0.96);
@@ -153,32 +162,66 @@
     50% { box-shadow: 0 0 45px rgba(255,40,40,0.95), inset 0 -3px 0 rgba(0,0,0,0.35); }
   }
 
-  /* Сердце */
   #heart-container {
     position: fixed;
     inset: 0;
     display: none;
     z-index: 5;
     background: radial-gradient(circle at center, #1a0000 0%, #000 75%);
+    overflow: hidden;
   }
   #heart-container.active { display: block; }
+
+  /* Падающие смайлики — только на экране сердца */
+  #heart-petals {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 4;
+    overflow: hidden;
+  }
+  .heart-petal {
+    position: absolute;
+    top: -10%;
+    font-size: 20px;
+    opacity: 0.9;
+    animation: heartFall linear infinite;
+    will-change: transform;
+    filter: drop-shadow(0 0 6px rgba(255,80,120,0.7));
+  }
+  @keyframes heartFall {
+    0% {
+      transform: translateY(-10vh) translateX(0) rotate(0deg);
+      opacity: 0;
+    }
+    10% { opacity: 0.95; }
+    50% {
+      transform: translateY(50vh) translateX(18px) rotate(180deg);
+    }
+    90% { opacity: 0.95; }
+    100% {
+      transform: translateY(110vh) translateX(-12px) rotate(360deg);
+      opacity: 0;
+    }
+  }
 
   .love-text {
     position: absolute;
     color: #ff4d6d;
     font-family: "Courier New", monospace;
-    font-size: 11px;
+    font-size: 9px;
     font-weight: bold;
     white-space: nowrap;
     opacity: 0;
     transform: translate(-50%, -50%) scale(0.6);
-    text-shadow: 0 0 8px rgba(255,80,120,0.9);
+    text-shadow: 0 0 6px rgba(255,80,120,0.9);
     animation: pop 0.9s forwards;
     pointer-events: none;
+    z-index: 5;
   }
   @keyframes pop {
     0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
-    60% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+    60% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
     100% { opacity: 0.95; transform: translate(-50%, -50%) scale(1); }
   }
 
@@ -191,10 +234,85 @@
     background: radial-gradient(circle, rgba(255,40,90,0.35), transparent 70%);
     animation: glow 3s ease-in-out infinite;
     pointer-events: none;
+    z-index: 3;
   }
   @keyframes glow {
     0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.6; }
     50% { transform: translate(-50%, -50%) scale(2); opacity: 0.15; }
+  }
+
+  /* Надпись сверху над сердцем */
+  .heart-top {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 36px;
+    text-align: center;
+    font-family: "Courier New", monospace;
+    pointer-events: none;
+    z-index: 6;
+    padding: 0 12px;
+  }
+  .heart-top .top-line {
+    display: block;
+    opacity: 0;
+    animation: sigIn 1s forwards;
+  }
+  .heart-top .sig-matyusha {
+    color: #ffd166;
+    font-size: 16px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    text-shadow:
+      0 0 10px #ffd166,
+      0 0 20px #ff8c42,
+      0 0 35px rgba(255,140,66,0.8);
+    animation-delay: 0.6s;
+  }
+
+  /* Подписи под сердцем */
+  .heart-signature {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 26px;
+    text-align: center;
+    font-family: "Courier New", monospace;
+    pointer-events: none;
+    z-index: 6;
+    padding: 0 12px;
+  }
+  .heart-signature .sig-line {
+    display: block;
+    opacity: 0;
+    animation: sigIn 1s forwards;
+    margin-top: 6px;
+  }
+  .heart-signature .sig-busenok {
+    color: #ff6b8b;
+    font-size: 15px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-shadow:
+      0 0 10px #ff4d6d,
+      0 0 20px #ff4d6d,
+      0 0 35px rgba(255,77,109,0.8);
+    animation-delay: 1.2s;
+  }
+  .heart-signature .sig-zhuzhik {
+    color: #ffc966;
+    font-size: 14px;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+    text-shadow:
+      0 0 10px #ffb347,
+      0 0 20px #ffb347,
+      0 0 35px rgba(255,179,71,0.8);
+    animation-delay: 1.8s;
+  }
+  @keyframes sigIn {
+    0% { opacity: 0; transform: translateY(10px); }
+    100% { opacity: 1; transform: translateY(0); }
   }
 </style>
 </head>
@@ -208,13 +326,25 @@
       <div class="line ok">> CONNECTION ESTABLISHED</div>
       <div class="line ok">> ACCESS GRANTED</div>
       <div class="line">> SCANNING MEMORY...</div>
+      <div class="line love">> ОТ ТВОЕГО БУСЕНЁНКА ❤️</div>
+      <div class="line cat">> И ЕЩЁ ОТ ЖУЖИКА. ВРЕДНОГО СЕРУНЧИКА 😼</div>
       <div class="line warn">> FILE FOUND: [LOVE.TXT]<span class="cursor"></span></div>
     </div>
     <button class="red-btn" onclick="openHeart()">ОТКРЫТЬ СЕКРЕТНОЕ СООБЩЕНИЕ</button>
   </div>
 </div>
 
-<div id="heart-container"></div>
+<div id="heart-container">
+  <div id="heart-petals"></div>
+
+  <div class="heart-top">
+    <span class="top-line sig-matyusha">ОТ МАТЮШИ ❤️</span>
+  </div>
+  <div class="heart-signature">
+    <span class="sig-line sig-busenok">ОТ ТВОЕГО БУСЕНЁНКА ❤️</span>
+    <span class="sig-line sig-zhuzhik">И ЕЩЁ ОТ ЖУЖИКА. ВРЕДНОГО СЕРУНЧИКА 😼</span>
+  </div>
+</div>
 
 <script>
 const translations = [
@@ -238,6 +368,28 @@ const translations = [
 
 let heartOpened = false;
 
+/* --- Падающие ❤️💋🥰 только на экране сердца --- */
+function createHeartPetals() {
+  const wrap = document.getElementById('heart-petals');
+  const symbols = ['❤️', '💋', '🥰'];
+  const count = 28;
+
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement('span');
+    el.className = 'heart-petal';
+    el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+
+    el.style.left = (Math.random() * 100) + 'vw';
+    const dur = 6 + Math.random() * 8;
+    el.style.animationDuration = dur + 's';
+    el.style.animationDelay = (-Math.random() * dur) + 's';
+    el.style.fontSize = (14 + Math.random() * 14) + 'px';
+    el.style.opacity = (0.5 + Math.random() * 0.5);
+
+    wrap.appendChild(el);
+  }
+}
+
 function openHeart() {
   if (heartOpened) return;
   heartOpened = true;
@@ -246,24 +398,33 @@ function openHeart() {
   const container = document.getElementById('heart-container');
   container.classList.add('active');
 
+  createHeartPetals();
+
   const glow = document.createElement('div');
   glow.className = 'heart-glow';
   container.appendChild(glow);
 
-  const centerX = window.innerWidth / 2;
-  const centerY = window.innerHeight / 2;
-  const scale = Math.min(window.innerWidth, window.innerHeight) / 16;
+  const W = window.innerWidth;
+  const H = window.innerHeight;
+  const centerX = W / 2;
+  const centerY = H / 2 - 20;
+
+  const scale = Math.min(W, H) * 0.55 / 18;
 
   translations.forEach((text, i) => {
     const t = (i / translations.length) * Math.PI * 2;
-    const x = 16 * Math.pow(Math.sin(t), 3);
-    const y = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
+    const hx = 16 * Math.pow(Math.sin(t), 3);
+    const hy = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
 
     const el = document.createElement('div');
     el.className = 'love-text';
     el.textContent = text;
-    el.style.left = (centerX + x * scale) + 'px';
-    el.style.top = (centerY + y * scale) + 'px';
+
+    const x = centerX + hx * scale;
+    const y = centerY + hy * scale;
+
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
     el.style.animationDelay = (i * 0.06) + 's';
     container.appendChild(el);
   });
